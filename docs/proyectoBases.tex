@@ -1,0 +1,169 @@
+\documentclass[letterpaper,12pt,oneside]{article}
+\usepackage[top=1in, left=1.25in, right=1.25in, bottom=1in]{geometry}
+\usepackage{pdfpages}
+\usepackage{bachelorstitlepageUNAM}
+
+% =========================================================================
+% METADATOS DE LA CARÁTULA (Ajustados al PDF Oficial del Proyecto)
+% =========================================================================
+\author{AYala Hernández María Fernanda \\ Saldaña Navarrete Andrea \\ Tepal Briseño Hansel Yael}
+\title{CASO DE ESTUDIO: VIRTUAL INSURANCE}
+\faculty{Facultad de Ingeniería}
+\degree{BASES DE DATOS Avanzadas}
+\supervisor{Prof. Jorge A. Rodríguez Campos}
+\cityandyear{Ciudad Universitaria, CDMX, 18 de Diciembre del 2026}
+
+% Asegúrate de que estas rutas a las imágenes sean correctas en tu entorno de compilación
+\logouni{img/UNAM.png}
+\logofac{img/UNAM_INGENIERIA.png}
+% =========================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{array}
+\newcommand{\ub}{\_\allowbreak}
+\usepackage{setspace}
+
+\graphicspath{{./img/}{./figs/}}
+
+% Macro to place images shifted into the left margin. Adjust -1.25in
+% if your left margin changes in the geometry package.
+\newcommand{\leftmarginincludegraphics}[2][]{%
+    \noindent\hspace*{-1.25in}\makebox[0pt][l]{\includegraphics[#1]{#2}}%
+}
+
+\lstset{
+    language=VHDL,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    morekeywords={architecture,entity,begin,end,port,is,of,not,and,or},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    framerule=0.8pt,
+    rulecolor=\color{black},
+    xleftmargin=1em,
+    xrightmargin=1em,
+    breaklines=true
+}
+
+\begin{document}
+\maketitle
+
+\newpage
+
+\section{Tabla de Módulos}
+
+En la Tabla~\ref{tab:modulos} se presenta la propuesta de división en módulos del proyecto, su área responsable, el usuario dueño y la PDB correspondiente.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{4.7cm}|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.1cm}|}
+\caption{Tabla de módulos del proyecto} \label{tab:modulos} \\
+\hline
+\textbf{Módulo} & \textbf{Descripción} & \textbf{Área responsable} & \textbf{Usuario dueño} & \textbf{PDB} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Módulo} & \textbf{Descripción} & \textbf{Área responsable} & \textbf{Usuario dueño} & \textbf{PDB} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+Ven-Pags &
+Se encarga del registro de clientes y del cálculo de sus cotizaciones. Una vez que la cotización es aprobada, el área realiza el trámite de la póliza y se encarga de registrar los pagos. &
+Ventas digitales / Pólizas y cobranza &
+ven\ub pags\ub admin &
+ven\ub pags\ub pdb \\
+\hline
+
+Reg-Sin &
+Se encarga de la atención de reportes de siniestros y de sus respectivos seguimientos. &
+Atención de siniestros &
+reg\ub sin\ub admin &
+reg\ub sin\ub pdb \\
+\hline
+
+Telemetr &
+Se encarga de registrar las ubicaciones de los ajustadores para asignarlos de la mejor forma posible a los siniestros automovilísticos. &
+Operación en campo &
+telemtr\ub admin &
+telemtr\ub pdb \\
+\hline
+
+\end{longtable}
+}
+
+\section{Llaves Foráneas (FKs) entre Módulos}
+
+En la Tabla~\ref{tab:fks-modulos} se documentan las llaves foráneas que cruzan los límites entre módulos, así como la estrategia elegida y su justificación.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
+\caption{Estrategia para llaves foráneas entre módulos} \label{tab:fks-modulos} \\
+\hline
+\textbf{FK} & \textbf{Tabla hija (módulo)} & \textbf{Tabla padre (módulo)} & \textbf{Frecuencia de actualización} & \textbf{Estrategia} & \textbf{Justificación} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{FK} & \textbf{Tabla hija (módulo)} & \textbf{Tabla padre (módulo)} & \textbf{Frecuencia de actualización} & \textbf{Estrategia} & \textbf{Justificación} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+poliza\ub id &
+Siniestro\ub auto (Reg-Sin) &
+Poliza (Ven-Pags) &
+Cada vez que un cliente decide contratar una cotización. &
+Tabla de proyección &
+Dado que se estima que la tabla padre tenga miles de registros al día, la estrategia de replicación no sería conveniente debido a que requeriría una sincronización exhaustiva. Como solo interesa conocer para cada siniestro que se tenga una póliza vigente, la mejor estrategia es realizar una proyección de la tabla padre en el módulo 2. En caso de una nueva contratación, se da un lapso de tiempo para actualizar esta proyección, permitiendo reintentar la sincronización si llegara a fallar. \\
+\hline
+
+poliza\ub id &
+Siniestro\ub medico (Reg-Sin) &
+Poliza (Ven-Pags) &
+Cada vez que un cliente decide contratar una cotización. &
+Tabla de proyección &
+Dado que se estima que la tabla padre tenga miles de registros al día, la estrategia de replicación no sería conveniente debido a que requeriría una sincronización exhaustiva. Como solo interesa conocer para cada siniestro que se tenga una póliza vigente, la mejor estrategia es realizar una proyección de la tabla padre en el módulo 2. En caso de una nueva contratación, se da un lapso de tiempo para actualizar esta proyección, permitiendo reintentar la sincronización si llegara a fallar. \\
+\hline
+
+ajustador\ub id &
+Peritaje (Reg-Sin) &
+Ajustador (Telemetr) &
+Baja; solo cada vez que se contrata un nuevo ajustador (por renuncia o cobertura insuficiente). &
+Replicar la tabla &
+Ya que no es frecuente la contratación de nuevos ajustadores y la tabla no crece demasiado a lo largo del tiempo, las sincronizaciones entre los módulos no serían frecuentes ni costosas. Cada vez que se realice una contratación se llevará a cabo la sincronización. \\
+\hline
+
+\end{longtable}
+}
+
+
+
+
+
+
+\end{document}
