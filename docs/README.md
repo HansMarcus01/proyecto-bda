@@ -272,7 +272,7 @@ Ya que nuestra base de datos requiere una alta disponibilidad para atender los s
 
 MODULO 1
 
-GRUPOS 1 (LOS PRIMEROS TRES AÑOS SON PARA CALCULOS)
+GRUPOS 1 (LOS PRIMEROS TRES AÑOS SON PARA CALCULOS) (SSD)
 rnf-10
 Contiene las tablas e indices de:
 - Cliente
@@ -291,7 +291,7 @@ Contiene las tablas e indices de:
 
 a excepción de cotizacion.pdf_rechazado
 
-grupo 2 (MÁS DE TRES AÑOS PARA AUDITORIAS)
+grupo 2 (MÁS DE TRES AÑOS PARA AUDITORIAS) (HDD)
  rnf-10
 
 SE almacenan los registros e indices particionaods de estas tablas.
@@ -300,7 +300,7 @@ SE almacenan los registros e indices particionaods de estas tablas.
 - Siniestro automovilistico
 - seguro auto
 
-GRUPO 3 (Cifrado)
+GRUPO 3 (Cifrado) (SSD)
 rnf-15
 rnf-16
 UTilizado para el cifrado se almacena las tablas y los indices
@@ -310,19 +310,23 @@ UTilizado para el cifrado se almacena las tablas y los indices
 
 Grupo 4 almacena las huellas y las fotos junto con el indice de la tabla de huellas. (blobs que no son consultados mucho)
 rnf-12
+(HDD - SDD)
 - Huella
 - foto de cliente
 
 GRUPO 5 (despues de tres años para auditorias)
+(HDD)
 - Seguro Medico
 
 Grupo 6 (primer mes)
  rnf-13
+ (SDD)
 - cotización.pdf_rechazado
 - pago.comprobante_pago
 - facturas_digitales
 
 Grupo 7 (despues del primer mes)
+(HDD - NUBE)
  rnf-13
 - cotización.pdf_rechazado (despues del primer mes)
 - pago.comprobante_pago (despues del primer mes)
@@ -332,7 +336,7 @@ rnf-14
 rnf-11
 
 Grupo 8 (PAGOS Y POLIZAS DESPUES DEL PRIMER AÑO)
-
+(NUBE - HDD (DEPENDE))
 - poliza (Despues del primer año)
 - pago  (Despues del primer año)
 
@@ -340,6 +344,7 @@ Grupo 8 (PAGOS Y POLIZAS DESPUES DEL PRIMER AÑO)
 MODULO 2
 
 Grupo 9 (REGISTROS DEL ULTIMO AÑO) (almacenan tables e indices)
+(SSD)
 - Siniestro  auto (EL ULTIMO AÑO)
 - Siniestro medico (EL ULTIMO AÑO)
 - Catogo de hospitales
@@ -348,7 +353,7 @@ Grupo 9 (REGISTROS DEL ULTIMO AÑO) (almacenan tables e indices)
 - Proyección de poliza (poliza_id, folio, fecha_inicio y fecha_fin)
 
 Grupo 10 (Registros despues del año)
-
+(HDD - NUBE)
 - Siniestros auto (Despues del primer año)
 - Siniestro medico (Despues del primer año)
 
@@ -356,10 +361,12 @@ MODULO 3
 
 
 GRUPO 11 (LOS DATOS DE LAS ULTIMAS 24 HORAS) La tabla localización y los indices de localizacion (fk)
+(SSD)
 - Localización
 
 
 GRUPO 12 (POSTERIOR A LAS 24 HORAS) la tabla localizacion y el indice de la fk
+(NUBE)
 - localización
 
 
