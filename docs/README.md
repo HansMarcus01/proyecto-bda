@@ -291,7 +291,7 @@ Contiene las tablas e indices de:
 
 a excepción de cotizacion.pdf_rechazado
 
-grupo 2 (MÁS DE TRES AÑOS PARA AUDITORIAS) (HDD)
+grupo 2 (MÁS DE TRES AÑOS PARA AUDITORIAS) (HDD) (READ ONLY)
  rnf-10
 
 SE almacenan los registros e indices particionaods de estas tablas.
@@ -314,7 +314,7 @@ rnf-12
 - Huella
 - foto de cliente
 
-GRUPO 5 (despues de tres años para auditorias)
+GRUPO 5 (despues de tres años para auditorias) (READ ONLY)
 (HDD)
 - Seguro Medico
 
@@ -325,7 +325,7 @@ Grupo 6 (primer mes)
 - pago.comprobante_pago
 - facturas_digitales
 
-Grupo 7 (despues del primer mes)
+Grupo 7 (despues del primer mes) (PROPUESTA READ ONLY)
 (HDD - NUBE)
  rnf-13
 - cotización.pdf_rechazado (despues del primer mes)
@@ -335,7 +335,7 @@ Grupo 7 (despues del primer mes)
 rnf-14
 rnf-11
 
-Grupo 8 (PAGOS Y POLIZAS DESPUES DEL PRIMER AÑO)
+Grupo 8 (PAGOS Y POLIZAS DESPUES DEL PRIMER AÑO) (READ ONLY)
 (NUBE - HDD (DEPENDE))
 - poliza (Despues del primer año)
 - pago  (Despues del primer año)
@@ -352,7 +352,7 @@ Grupo 9 (REGISTROS DEL ULTIMO AÑO) (almacenan tables e indices)
 - ajustadores
 - Proyección de poliza (poliza_id, folio, fecha_inicio y fecha_fin)
 
-Grupo 10 (Registros despues del año)
+Grupo 10 (Registros despues del año) (READ ONLY)
 (HDD - NUBE)
 - Siniestros auto (Despues del primer año)
 - Siniestro medico (Despues del primer año)
@@ -360,12 +360,12 @@ Grupo 10 (Registros despues del año)
 MODULO 3
 
 
-GRUPO 11 (LOS DATOS DE LAS ULTIMAS 24 HORAS) La tabla localización y los indices de localizacion (fk)
+GRUPO 11 (LOS DATOS DE LAS ULTIMAS 24 HORAS) La tabla localización y los indices de localizacion (fk) (nologging)
 (SSD)
 - Localización
 
 
-GRUPO 12 (POSTERIOR A LAS 24 HORAS) la tabla localizacion y el indice de la fk
+GRUPO 12 (POSTERIOR A LAS 24 HORAS) la tabla localizacion y el indice de la fk (READ ONLY) (nologging)
 (NUBE)
 - localización
 
