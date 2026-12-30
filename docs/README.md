@@ -286,8 +286,6 @@ Contiene las tablas e indices de:
 - Cotizacion (ULTIMOS TRES AÑOS)
 - Siniestro automovilistico (ULTIMOS TRES AÑOS)
 - seguro auto (ULTIMOS TRES AÑOS)
-- poliza (EL ULTIMO AÑO)
-- pago  (EL ULTIMO AÑO)
 
 a excepción de cotizacion.pdf_rechazado
 
@@ -323,7 +321,7 @@ Grupo 6 (primer mes)
  (SDD)
 - cotización.pdf_rechazado
 - pago.comprobante_pago
-- facturas_digitales
+- poliza.facturas_digitales
 
 Grupo 7 (despues del primer mes) (PROPUESTA READ ONLY)
 (HDD - NUBE)
@@ -339,7 +337,6 @@ Grupo 8 (PAGOS Y POLIZAS DESPUES DEL PRIMER AÑO) (READ ONLY)
 (NUBE - HDD (DEPENDE))
 - poliza (Despues del primer año)
 - pago  (Despues del primer año)
-
 
 MODULO 2
 
@@ -368,6 +365,18 @@ GRUPO 11 (LOS DATOS DE LAS ULTIMAS 24 HORAS) La tabla localización y los indice
 GRUPO 12 (POSTERIOR A LAS 24 HORAS) la tabla localizacion y el indice de la fk (READ ONLY) (nologging)
 (NUBE)
 - localización
+
+GRUPO 13 (Area de pagos corbos) Tablas e indices menos el blob de poliza.facturas
+
+- poliza (EL ULTIMO AÑO)
+- pago  (EL ULTIMO AÑO)
+
+
+
+
+
+
+
 
 
 
