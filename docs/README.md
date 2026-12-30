@@ -185,6 +185,10 @@ cliente.huella
 
 objetos = (40000)(10)(12) * 5 = 24 millones + 2.5 millones = 29.5 millones de huellas al finalizar el año
   tamaño = 29.5 * 30 = 844 GB
+(REVISAR CALCULO)
+objetos = (40000)(10)(12) * 5 = 24 millones + 2.5 millones(10) = 49 millones de huellas al finalizar el año
+  tamaño = 49 * 30 KB = 1.401 TB
+
 
 
 rnf-01, rnf-02
@@ -260,6 +264,23 @@ tamaño = 622.04x10^6 * (0.006 + 12) * 1.2 = 8546 GB = 8.546 TB
 
 Localizacion.fk
 tamaño = 1200 * (0.006 + 12) * 1.2 = 0.016 GB
+
+(REVISAR CALCULO)
+Localizacion (REVISAR MAÑANA)
+registos = 1200 * (86400/30) * 90  = 311.04 millones + 311 millones = 622.04 millones
+tamaño = 622.04 millones * 60 bytes = 35.593 GB 
+
+
+Localizacion.pk
+tamaño = 622.04x10^6 * (0.006 + .012) * 1.2 = 12.813 GB
+(REVISAR)
+8546 GB = 8.546 TB
+
+
+Localizacion.fk
+(REVISAR)
+tamaño = 1200 * (0.006 + .012) * 1.2 = 25.92 KB
+0.016 GB
 
 ## Archivos comunes de la CDB
 
@@ -371,6 +392,235 @@ GRUPO 13 (Area de pagos corbos) Tablas e indices menos el blob de poliza.factura
 - poliza (EL ULTIMO AÑO)
 - pago  (EL ULTIMO AÑO)
 
+## Paso 2: tablespaces y su ubicación
+
+#: 01
+contenedor: cdb$root
+tablespace: system, sysaux, undotbs1, temp
+grupo: — (tablespaces base)
+punto de montaje: c1-r10-01
+tamaño estimado: — (se define en la parte 3)
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 02
+contenedor: pdb$seed
+tablespace: system, sysaux, undotbs1, temp
+grupo: — (tablespaces base)
+punto de montaje: c1-r10-01
+tamaño estimado: — (se define en la parte 3)
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 03
+contenedor: ven_pags_pdb
+tablespace: system, sysaux, undotbs1, temp
+grupo: — (tablespaces base)
+punto de montaje: c1-r10-02
+tamaño estimado: — (se define en la parte 3)
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 04
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c1_data_tbs
+grupo: g-01
+punto de montaje: c1-r10-02
+tamaño estimado: cliente 5.6 + cotizacion (últimos 3 años) 30.0 + historico_estatus_cotizacion (últimos 3 años) 5.9 + índices del histórico 1.7 = ≈ 43 GB. Catálogos, huella (tabla), seguro_auto y siniestro_automovilistico incluidos en rnf-03 o pequeños
+tipo: B
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 05
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c2_hist_<aaaa>_tbs (2022, 2023)
+grupo: g-02
+punto de montaje: c2-r10-01
+tamaño estimado: cotizacion 44.7 + historico_estatus_cotizacion 8.6 + índices del histórico 2.6 = ≈ 56 GB (≈ 28 GB por año). seguro_auto y siniestro_automovilistico incluidos en rnf-03
+tipo: S
+cifrado: N
+compresión: S
+modo: RO
+redo: L
+
+#: 06
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c1_cif_tbs
+grupo: g-03
+punto de montaje: c1-r10-02
+tamaño estimado: tarjeta_credito, seguro_medico y droga_consumida (últimos 3 años) sin estimación propia, incluidos en rnf-03 (tablas pequeñas frente al resto del grupo)
+tipo: S
+cifrado: S
+compresión: N
+modo: RW
+redo: L
+
+#: 07
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c2_bio_tbs
+grupo: g-04
+punto de montaje: c2-r10-01
+tamaño estimado: cliente.foto 1,168 + huella.huella_digital 1,402 (49 M × 30 KB) = ≈ 2,570 GB
+tipo: B
+cifrado: S
+compresión: N
+modo: RW
+redo: L
+
+#: 08
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c2_cif_<aaaa>_tbs (2022, 2023)
+grupo: g-05
+punto de montaje: c2-r10-01
+tamaño estimado: seguro_medico y droga_consumida de más de 3 años, sin estimación propia, incluidos en rnf-03
+tipo: S
+cifrado: S
+compresión: S
+modo: RO
+redo: L
+
+#: 09
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c1_lob_tbs
+grupo: g-06
+punto de montaje: c1-r10-02
+tamaño estimado: pago.comprobante_pago 85.8 + cotizacion.pdf_rechazo 24.3 + poliza.factura_digital 1.9 = ≈ 112 GB (mes en curso)
+tipo: B
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 10
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c2_lob_<aaaa>_tbs (2022 a 2025)
+grupo: g-07
+punto de montaje: c2-r10-02
+tamaño estimado: pdf_rechazo 727 + comprobante_pago 6,695 + factura_digital 126 = ≈ 7,550 GB (años cerrados)
+tipo: B
+cifrado: N
+compresión: N
+modo: RO
+redo: L
+
+#: 11
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c2_lob_2026_tbs
+grupo: g-07
+punto de montaje: c2-r10-02
+tamaño estimado: LOBs de 2026 sin el mes en curso = ≈ 1,230 GB
+tipo: B
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 12
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c1_cobr_tbs
+grupo: g-08
+punto de montaje: c1-r10-02
+tamaño estimado: poliza 1.4 + pago 10.3 + índices de pago 0.4 = ≈ 12 GB (año en curso)
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 13
+contenedor: ven_pags_pdb
+tablespace: ven_pags_c2_cobr_<aaaa>_tbs (2022 a 2025)
+grupo: g-09
+punto de montaje: c2-r10-02
+tamaño estimado: poliza 7.5 + pago 66.9 + índices de pago 2.6 = ≈ 77 GB (≈ 19 GB por año)
+tipo: S
+cifrado: N
+compresión: S
+modo: RO
+redo: L
+
+#: 14
+contenedor: reg_sin_pdb
+tablespace: system, sysaux, undotbs1, temp
+grupo: — (tablespaces base)
+punto de montaje: c1-r10-03
+tamaño estimado: — (se define en la parte 3)
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 15
+contenedor: reg_sin_pdb
+tablespace: reg_sin_c1_data_tbs
+grupo: gr-01
+punto de montaje: c1-r10-03
+tamaño estimado: siniestro_auto y siniestro_medico del último año ≈ 1 GB; peritaje, ajustador, hospital y proyección de póliza pequeños
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 16
+contenedor: reg_sin_pdb
+tablespace: reg_sin_c2_hist_<aaaa>_tbs
+grupo: gr-02
+punto de montaje: c2-r1-01
+tamaño estimado: siniestros de años anteriores ≈ 15 GB (total 16.3 GB con el último año)
+tipo: S
+cifrado: N
+compresión: S
+modo: RO
+redo: L
+
+#: 17
+contenedor: telemtr_pdb
+tablespace: system, sysaux, undotbs1, temp
+grupo: — (tablespaces base)
+punto de montaje: c1-r10-04
+tamaño estimado: — (se define en la parte 3)
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: L
+
+#: 18
+contenedor: telemtr_pdb
+tablespace: telemtr_c1_data_tbs
+grupo: gp-01
+punto de montaje: c1-r10-04
+tamaño estimado: 3.46 M filas por día (1,200 × 2,880): tabla 0.24 + índice PK 0.10 + índice compuesto (ajustador_rid, fecha) 0.10 = ≈ 0.45 GB
+tipo: S
+cifrado: N
+compresión: N
+modo: RW
+redo: NL
+
+#: 19
+contenedor: telemtr_pdb
+tablespace: telemtr_c2_hist_tbs
+grupo: gp-02
+punto de montaje: c2-r1-02
+tamaño estimado: con 622.04 M de registros: tabla 41.7 + índice PK 16.7 + índice compuesto (ajustador_rid, fecha) 17.4 = ≈ 76 GB
+tipo: B
+cifrado: N
+compresión: N
+modo: RW
+redo: NL
 
 
 
