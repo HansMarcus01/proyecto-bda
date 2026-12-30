@@ -622,6 +622,151 @@ compresión: N
 modo: RW
 redo: NL
 
+## Indexado
+
+#: 01
+PDB: ven_pags_pdb
+Tabla: cliente
+Columnas: tarjeta_credito_id
+Tipo: N
+Unicidad: U
+Tablespace: ven_pags_c1_data_tbs
+Motivo: FK (relación 1:1, cada cliente registra una sola tarjeta)
+
+#: 02
+PDB: ven_pags_pdb
+Tabla: huella
+Columnas: cliente_id, num_huella
+Tipo: N (compuesto)
+Unicidad: U
+Tablespace: ven_pags_c1_data_tbs
+Motivo: FK (cliente_id); evita repetir el número de huella de un cliente. También cubre la FK sola
+
+#: 03
+PDB: ven_pags_pdb
+Tabla: cotizacion
+Columnas: cliente_id
+Tipo: N (local)
+Unicidad: NU
+Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
+Motivo: FK
+
+#: 04
+PDB: ven_pags_pdb
+Tabla: historico_estatus_cotizacion
+Columnas: cotizacion_id
+Tipo: N (local)
+Unicidad: NU
+Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
+Motivo: FK (tabla de más de 200 M de registros)
+
+#: 05
+PDB: ven_pags_pdb
+Tabla: seguro_auto
+Columnas: marca_id, modelo_id, año
+Tipo: N (compuesto, local)
+Unicidad: NU
+Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
+Motivo: rnf-10 (cotizaciones similares por marca, modelo y año en menos de 2 s)
+
+#: 06
+PDB: ven_pags_pdb
+Tabla: seguro_medico
+Columnas: edad, tiene_hipertension, tiene_glucosa, tiene_colesterol
+Tipo: N (compuesto, local)
+Unicidad: NU
+Tablespace: ven_pags_c1_cif_tbs y ven_pags_c2_cif_<aaaa>_tbs (cifrados, según la partición)
+Motivo: rnf-10 (cotizaciones similares por edad y padecimientos)
+
+#: 07
+PDB: ven_pags_pdb
+Tabla: siniestro_automovilistico
+Columnas: cotizacion_id
+Tipo: N (local)
+Unicidad: NU
+Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
+Motivo: FK
+
+#: 08
+PDB: ven_pags_pdb
+Tabla: droga_consumida
+Columnas: cotizacion_id
+Tipo: N (local)
+Unicidad: NU
+Tablespace: ven_pags_c1_cif_tbs y ven_pags_c2_cif_<aaaa>_tbs (cifrados, según la partición)
+Motivo: FK
+
+#: 09
+PDB: ven_pags_pdb
+Tabla: poliza
+Columnas: cotizacion_id
+Tipo: N
+Unicidad: NU
+Tablespace: ven_pags_c1_cobr_tbs y ven_pags_c2_cobr_<aaaa>_tbs (según la partición)
+Motivo: FK (varias pólizas por cotización, por las renovaciones)
+
+#: 10
+PDB: ven_pags_pdb
+Tabla: poliza
+Columnas: poliza_renovad_id
+Tipo: N
+Unicidad: NU
+Tablespace: ven_pags_c1_cobr_tbs y ven_pags_c2_cobr_<aaaa>_tbs (según la partición)
+Motivo: FK (relación recursiva de renovaciones)
+
+#: 11
+PDB: reg_sin_pdb
+Tabla: siniestro_auto
+Columnas: poliza_id
+Tipo: N (local)
+Unicidad: NU
+Tablespace: reg_sin_c1_data_tbs y reg_sin_c2_hist_<aaaa>_tbs (según la partición)
+Motivo: FK (hacia la proyección de póliza)
+
+#: 12
+PDB: reg_sin_pdb
+Tabla: siniestro_medico
+Columnas: poliza_id
+Tipo: N (local)
+Unicidad: NU
+Tablespace: reg_sin_c1_data_tbs y reg_sin_c2_hist_<aaaa>_tbs (según la partición)
+Motivo: FK (hacia la proyección de póliza)
+
+#: 13
+PDB: reg_sin_pdb
+Tabla: peritaje
+Columnas: siniestro_auto_id
+Tipo: N
+Unicidad: NU
+Tablespace: reg_sin_c1_data_tbs
+Motivo: FK
+
+#: 14
+PDB: reg_sin_pdb
+Tabla: peritaje
+Columnas: ajustador_id
+Tipo: N
+Unicidad: NU
+Tablespace: reg_sin_c1_data_tbs
+Motivo: FK
+
+#: 15
+PDB: telemtr_pdb
+Tabla: localizacion
+Columnas: ajustador_rid, fecha
+Tipo: N (compuesto, local)
+Unicidad: NU
+Tablespace: telemtr_c1_data_tbs y telemtr_c2_hist_tbs (según la partición)
+Motivo: rnf-11 (última ubicación de cada ajustador en menos de 1 s) y _rid
+
+NOTAS DEBAJO TABLA:
+
+- cotizacion.estatus_cotizacion_id y historico_estatus_cotizacion.estatus_cotizacion_id: catálogo de 5 valores, poco selectivo y con llaves que nunca cambian.
+
+- cliente.genero_id, tarjeta_credito.tipo_tarjeta_id, seguro_auto.categoria_id,siniestro_medico.hospital_id: FKs hacia catálogos cuyas llaves nunca se modifican ni eliminan.
+
+- pago.poliza_id: ya la cubre el índice de la PK compuesta (poliza_id, num_pago).
+
 
 
 
