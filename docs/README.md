@@ -205,8 +205,13 @@ rnf-03
 Historico_estatus_cotizacion
 
 registros =  (36,375,000 * 4) + 70 = 145.5 millones + 70 millones = 215.5 millones
-tamaño = 215.5x10^6 * 0.24 = 49.324 GB
-Con margen = 49.324 GB + 49.324 GB (0.20) = 59.18 GB
+tamaño = 215.5x10^6 * 0.06 = 12.33 GB
+
+Historico.pk
+Tamaño= 215.5 millones (0.006+0.012) * 1.2 = 4.44 GB
+
+historico.fk
+Tamaño= 215.5 millones (0.006+0.012) * 1.2 = 4.44 GB
 
 rnf-03, rnf-04
 
@@ -248,39 +253,21 @@ Siniestro_auto y siniestro_medico
 
 registros = (900 * 304) + (900*2.5*61) * 10 + 3 millones  = 410850 * 10 + 3 millones = 4108500 = 7.1085 millones
 tamaño = 7.1085 * 2kb = 13.55 GB
-con margen = 13.55 + 13.55(0.2) = 16.26 GB
+con margen = 13.55 + 13.55(0.2) = 16. GB26
 
 rnf-08
 
 
 Localizacion
 registos = 1200 * (86400/30) * 90  = 311.04 millones + 311 millones = 622.04 millones
-tamaño = 622.04 millones * 60 bytes = 35593 GB = 35.593 TB
-
-
-Localizacion.pk
-tamaño = 622.04x10^6 * (0.006 + 12) * 1.2 = 8546 GB = 8.546 TB
-
-
-Localizacion.fk
-tamaño = 1200 * (0.006 + 12) * 1.2 = 0.016 GB
-
-(REVISAR CALCULO)
-Localizacion (REVISAR MAÑANA)
-registos = 1200 * (86400/30) * 90  = 311.04 millones + 311 millones = 622.04 millones
-tamaño = 622.04 millones * 60 bytes = 35.593 GB 
-
+tamaño = 622.04 millones * 0.060 bytes = 35.593 GB
 
 Localizacion.pk
 tamaño = 622.04x10^6 * (0.006 + .012) * 1.2 = 12.813 GB
-(REVISAR)
-8546 GB = 8.546 TB
 
 
 Localizacion.fk
-(REVISAR)
 tamaño = 1200 * (0.006 + .012) * 1.2 = 25.92 KB
-0.016 GB
 
 ## Archivos comunes de la CDB
 
@@ -293,7 +280,7 @@ Ya que nuestra base de datos requiere una alta disponibilidad para atender los s
 
 MODULO 1
 
-GRUPOS 1 (LOS PRIMEROS TRES AÑOS SON PARA CALCULOS) (SSD)
+GRUPOS 1 (LOS PRIMEROS TRES AÑOS SON PARA CALCULOS) (SSD) (particionamiento por año)
 rnf-10
 Contiene las tablas e indices de:
 - Cliente
@@ -337,22 +324,20 @@ GRUPO 5 (despues de tres años para auditorias) (READ ONLY)
 (HDD)
 - Seguro Medico
 
-Grupo 6 (primer mes)
+Grupo 6 BLOBS (CADA AÑO SE CREA UNO)
  rnf-13
- (SDD)
+ (HDD)
 - cotización.pdf_rechazado
 - pago.comprobante_pago
-- poliza.facturas_digitales
-
-Grupo 7 (despues del primer mes) (PROPUESTA READ ONLY)
-(HDD - NUBE)
- rnf-13
-- cotización.pdf_rechazado (despues del primer mes)
-- pago.comprobante_pago (despues del primer mes)
-- facturas_digitales (despues del primer mes)
+- facturas_digitales
 
 rnf-14
 rnf-11
+
+GRUPO 7 (Area de pagos corbos) Tablas e indices menos el blob de poliza.facturas
+
+- poliza (EL ULTIMO AÑO)
+- pago  (EL ULTIMO AÑO)
 
 Grupo 8 (PAGOS Y POLIZAS DESPUES DEL PRIMER AÑO) (READ ONLY)
 (NUBE - HDD (DEPENDE))
@@ -387,10 +372,6 @@ GRUPO 12 (POSTERIOR A LAS 24 HORAS) la tabla localizacion y el indice de la fk (
 (NUBE)
 - localización
 
-GRUPO 13 (Area de pagos corbos) Tablas e indices menos el blob de poliza.facturas
-
-- poliza (EL ULTIMO AÑO)
-- pago  (EL ULTIMO AÑO)
 
 ## Paso 2: tablespaces y su ubicación
 
@@ -425,7 +406,7 @@ grupo: — (tablespaces base)
 punto de montaje: c1-r10-02
 tamaño estimado: — (se define en la parte 3)
 tipo: S
-cifrado: N
+cifrado: S
 compresión: N
 modo: RW
 redo: L
@@ -435,7 +416,7 @@ contenedor: ven_pags_pdb
 tablespace: ven_pags_c1_data_tbs
 grupo: g-01
 punto de montaje: c1-r10-02
-tamaño estimado: cliente 5.6 + cotizacion (últimos 3 años) 30.0 + historico_estatus_cotizacion (últimos 3 años) 5.9 + índices del histórico 1.7 = ≈ 43 GB. Catálogos, huella (tabla), seguro_auto y siniestro_automovilistico incluidos en rnf-03 o pequeños
+tamaño estimado: cliente 5.6 + cotizacion (últimos 3 años) 30.0 + historico_estatus_cotizacion (últimos 3 años) 6 + índices del histórico particionado para optimiazar calculos 3 = ≈ 47 GB. Catálogos, seguro_auto y siniestro_automovilistico incluidos en rnf-03 o pequeños
 tipo: B
 cifrado: N
 compresión: N
@@ -444,22 +425,22 @@ redo: L
 
 #: 05
 contenedor: ven_pags_pdb
-tablespace: ven_pags_c2_hist_<aaaa>_tbs (2022, 2023)
+tablespace: ven_pags_c2_hist_<aaaa>_tbs
 grupo: g-02
 punto de montaje: c2-r10-01
-tamaño estimado: cotizacion 44.7 + historico_estatus_cotizacion 8.6 + índices del histórico 2.6 = ≈ 56 GB (≈ 28 GB por año). seguro_auto y siniestro_automovilistico incluidos en rnf-03
+tamaño estimado: cotizacion 15 + historico_estatus_cotizacion 6.6 + índices del histórico incluiria la historia de el resto 5 (≈ 28 GB por año). seguro_auto y siniestro_automovilistico incluidos en rnf-03
 tipo: S
 cifrado: N
 compresión: S
 modo: RO
-redo: L
+redo: L (porque no no logging)
 
 #: 06
 contenedor: ven_pags_pdb
 tablespace: ven_pags_c1_cif_tbs
 grupo: g-03
 punto de montaje: c1-r10-02
-tamaño estimado: tarjeta_credito, seguro_medico y droga_consumida (últimos 3 años) sin estimación propia, incluidos en rnf-03 (tablas pequeñas frente al resto del grupo)
+tamaño estimado: tarjeta_credito, seguro_medico y droga_consumida (últimos 3 años) sin estimación propia ≈ 20, incluidos en rnf-03 (tablas pequeñas frente al resto del grupo)
 tipo: S
 cifrado: S
 compresión: N
@@ -470,8 +451,8 @@ redo: L
 contenedor: ven_pags_pdb
 tablespace: ven_pags_c2_bio_tbs
 grupo: g-04
-punto de montaje: c2-r10-01
-tamaño estimado: cliente.foto 1,168 + huella.huella_digital 1,402 (49 M × 30 KB) = ≈ 2,570 GB
+punto de montaje: c2-r10-02
+tamaño estimado: cliente.foto 1,168 + huella.huella_digital 1,402 (49 M × 30 KB)  ≈ 2,570 GB
 tipo: B
 cifrado: S
 compresión: N
@@ -480,7 +461,7 @@ redo: L
 
 #: 08
 contenedor: ven_pags_pdb
-tablespace: ven_pags_c2_cif_<aaaa>_tbs (2022, 2023)
+tablespace: ven_pags_c2_cif_<aaaa>_tbs
 grupo: g-05
 punto de montaje: c2-r10-01
 tamaño estimado: seguro_medico y droga_consumida de más de 3 años, sin estimación propia, incluidos en rnf-03
@@ -492,10 +473,10 @@ redo: L
 
 #: 09
 contenedor: ven_pags_pdb
-tablespace: ven_pags_c1_lob_tbs
+tablespace: ven_pags_c2_lob_<aaaa>_tbs
 grupo: g-06
-punto de montaje: c1-r10-02
-tamaño estimado: pago.comprobante_pago 85.8 + cotizacion.pdf_rechazo 24.3 + poliza.factura_digital 1.9 = ≈ 112 GB (mes en curso)
+punto de montaje: c2-r10-03
+tamaño estimado: pago.comprobante_pago ≈ 1.5 TB + cotizacion.pdf_rechazo ≈ 500 GB + poliza.factura_digital 50 GB = ≈ 2.05TB
 tipo: B
 cifrado: N
 compresión: N
@@ -504,32 +485,8 @@ redo: L
 
 #: 10
 contenedor: ven_pags_pdb
-tablespace: ven_pags_c2_lob_<aaaa>_tbs (2022 a 2025)
-grupo: g-07
-punto de montaje: c2-r10-02
-tamaño estimado: pdf_rechazo 727 + comprobante_pago 6,695 + factura_digital 126 = ≈ 7,550 GB (años cerrados)
-tipo: B
-cifrado: N
-compresión: N
-modo: RO
-redo: L
-
-#: 11
-contenedor: ven_pags_pdb
-tablespace: ven_pags_c2_lob_2026_tbs
-grupo: g-07
-punto de montaje: c2-r10-02
-tamaño estimado: LOBs de 2026 sin el mes en curso = ≈ 1,230 GB
-tipo: B
-cifrado: N
-compresión: N
-modo: RW
-redo: L
-
-#: 12
-contenedor: ven_pags_pdb
 tablespace: ven_pags_c1_cobr_tbs
-grupo: g-08
+grupo: g-07
 punto de montaje: c1-r10-02
 tamaño estimado: poliza 1.4 + pago 10.3 + índices de pago 0.4 = ≈ 12 GB (año en curso)
 tipo: S
@@ -538,10 +495,10 @@ compresión: N
 modo: RW
 redo: L
 
-#: 13
+#: 11
 contenedor: ven_pags_pdb
-tablespace: ven_pags_c2_cobr_<aaaa>_tbs (2022 a 2025)
-grupo: g-09
+tablespace: ven_pags_c2_cobr_<aaaa>_tbs
+grupo: g-08
 punto de montaje: c2-r10-02
 tamaño estimado: poliza 7.5 + pago 66.9 + índices de pago 2.6 = ≈ 77 GB (≈ 19 GB por año)
 tipo: S
@@ -635,14 +592,32 @@ Motivo: FK (relación 1:1, cada cliente registra una sola tarjeta)
 
 #: 02
 PDB: ven_pags_pdb
+Tabla: cliente
+Columnas: email
+Tipo: N
+Unicidad: U
+Tablespace: ven_pags_c1_data_tbs
+Motivo: Que un cliente no se registre con un email ya registrado
+
+#: 03
+PDB: ven_pags_pdb
+Tabla: cliente
+Columnas: clave_fiscal
+Tipo: N
+Unicidad: U
+Tablespace: ven_pags_c1_data_tbs
+Motivo: Encontrar de forma eficente a un cliente por su clave fiscal
+
+#: 04
+PDB: ven_pags_pdb
 Tabla: huella
 Columnas: cliente_id, num_huella
 Tipo: N (compuesto)
 Unicidad: U
 Tablespace: ven_pags_c1_data_tbs
-Motivo: FK (cliente_id); evita repetir el número de huella de un cliente. También cubre la FK sola
+Motivo: pK compuesta (cliente_id,num_huella); evita repetir el número de huella de un cliente. S especifica ya que es una pk compuesta
 
-#: 03
+#: 05
 PDB: ven_pags_pdb
 Tabla: cotizacion
 Columnas: cliente_id
@@ -651,7 +626,7 @@ Unicidad: NU
 Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
 Motivo: FK
 
-#: 04
+#: 06
 PDB: ven_pags_pdb
 Tabla: historico_estatus_cotizacion
 Columnas: cotizacion_id
@@ -660,25 +635,25 @@ Unicidad: NU
 Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
 Motivo: FK (tabla de más de 200 M de registros)
 
-#: 05
+#: 07
 PDB: ven_pags_pdb
 Tabla: seguro_auto
-Columnas: marca_id, modelo_id, año
+Columnas: modelo_id, año
 Tipo: N (compuesto, local)
 Unicidad: NU
 Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
-Motivo: rnf-10 (cotizaciones similares por marca, modelo y año en menos de 2 s)
+Motivo: rnf-10 (cotizaciones similares por marca, modelo en menos de 2 s)
 
-#: 06
+#: 08
 PDB: ven_pags_pdb
-Tabla: seguro_medico
-Columnas: edad, tiene_hipertension, tiene_glucosa, tiene_colesterol
-Tipo: N (compuesto, local)
-Unicidad: NU
-Tablespace: ven_pags_c1_cif_tbs y ven_pags_c2_cif_<aaaa>_tbs (cifrados, según la partición)
-Motivo: rnf-10 (cotizaciones similares por edad y padecimientos)
+Tabla: Modelo
+Columnas: nombre
+Tipo: F (Basado en Funciones)
+Unicidad: U
+Tablespace: ven_pags_c1_data_tbs (UPPER(nombre))
+Motivo: rnf-10 (Optimizar las busquedas por el nombre del modelo)
 
-#: 07
+#: 09
 PDB: ven_pags_pdb
 Tabla: siniestro_automovilistico
 Columnas: cotizacion_id
@@ -687,7 +662,7 @@ Unicidad: NU
 Tablespace: ven_pags_c1_data_tbs y ven_pags_c2_hist_<aaaa>_tbs (según la partición)
 Motivo: FK
 
-#: 08
+#: 10
 PDB: ven_pags_pdb
 Tabla: droga_consumida
 Columnas: cotizacion_id
@@ -696,25 +671,34 @@ Unicidad: NU
 Tablespace: ven_pags_c1_cif_tbs y ven_pags_c2_cif_<aaaa>_tbs (cifrados, según la partición)
 Motivo: FK
 
-#: 09
+#: 11
 PDB: ven_pags_pdb
 Tabla: poliza
 Columnas: cotizacion_id
-Tipo: N
+Tipo: N (local)
 Unicidad: NU
 Tablespace: ven_pags_c1_cobr_tbs y ven_pags_c2_cobr_<aaaa>_tbs (según la partición)
 Motivo: FK (varias pólizas por cotización, por las renovaciones)
 
-#: 10
+#: 12
 PDB: ven_pags_pdb
 Tabla: poliza
 Columnas: poliza_renovad_id
-Tipo: N
+Tipo: N (local)
 Unicidad: NU
 Tablespace: ven_pags_c1_cobr_tbs y ven_pags_c2_cobr_<aaaa>_tbs (según la partición)
 Motivo: FK (relación recursiva de renovaciones)
 
-#: 11
+#: 13
+PDB: ven_pags_pdb
+Tabla: poliza
+Columnas: (EXTRACT(DAY FROM fecha_inicio), fecha_fin)
+Tipo: F compuesto (local)
+Unicidad: NU
+Tablespace: ven_pags_c1_cobr_tbs y ven_pags_c2_cobr_<aaaa>_tbs (según la partición)
+Motivo: Optimizar los cargos a las tarjetas cuando llegue el momento del cobro mensual de la poliza usando poliza 
+
+#: 14
 PDB: reg_sin_pdb
 Tabla: siniestro_auto
 Columnas: poliza_id
@@ -723,7 +707,7 @@ Unicidad: NU
 Tablespace: reg_sin_c1_data_tbs y reg_sin_c2_hist_<aaaa>_tbs (según la partición)
 Motivo: FK (hacia la proyección de póliza)
 
-#: 12
+#: 15
 PDB: reg_sin_pdb
 Tabla: siniestro_medico
 Columnas: poliza_id
@@ -732,7 +716,7 @@ Unicidad: NU
 Tablespace: reg_sin_c1_data_tbs y reg_sin_c2_hist_<aaaa>_tbs (según la partición)
 Motivo: FK (hacia la proyección de póliza)
 
-#: 13
+#: 16
 PDB: reg_sin_pdb
 Tabla: peritaje
 Columnas: siniestro_auto_id
@@ -741,7 +725,7 @@ Unicidad: NU
 Tablespace: reg_sin_c1_data_tbs
 Motivo: FK
 
-#: 14
+#: 17
 PDB: reg_sin_pdb
 Tabla: peritaje
 Columnas: ajustador_id
@@ -750,7 +734,7 @@ Unicidad: NU
 Tablespace: reg_sin_c1_data_tbs
 Motivo: FK
 
-#: 15
+#: 18
 PDB: telemtr_pdb
 Tabla: localizacion
 Columnas: ajustador_rid, fecha
@@ -758,6 +742,17 @@ Tipo: N (compuesto, local)
 Unicidad: NU
 Tablespace: telemtr_c1_data_tbs y telemtr_c2_hist_tbs (según la partición)
 Motivo: rnf-11 (última ubicación de cada ajustador en menos de 1 s) y _rid
+
+#: 19
+PDB: ven_pags_pdb
+Tabla: poliza
+Columnas: folio, fecha_inicio
+Tipo: N (compuesto, local)
+Unicidad: U
+Tablespace: ven_pags_c1_cobr_tbs y ven_pags_c2_cobr_<aaaa>_tbs (según la partición)
+Motivo: rnf-06 (validación rápida y unicidad del folio sin afectar tablespaces RO de rnf-14 y rnf-37)
+
+\item \texttt{poliza.folio}: Al estar particionada la tabla por año, se utiliza un índice \texttt{LOCAL UNIQUE} sobre \texttt{(folio, fecha\ub inicio)} para mantener intactos los tablespaces históricos en \texttt{READ ONLY}. La unicidad histórica entre años distintos se garantiza generando el folio con prefijo del año (2 dígitos) más un consecutivo de secuencia (6 dígitos, p.\,ej., \texttt{26000001}), evitando el uso de un índice global.
 
 NOTAS DEBAJO TABLA:
 
