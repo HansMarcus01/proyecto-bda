@@ -240,6 +240,9 @@ registro = 1.5 millones x 12 * 5 + 45 millones de cargos = 90 millones + 45 mill
 tamaño = 135 * 0.5 = 64.37 GB
 con margen=  64.37 +  64.37(0.20 ) = 77.24 GB
 
+pago.pk
+
+
 rnf-07
 
 Pago.comprobante
@@ -507,7 +510,7 @@ compresión: S
 modo: RO
 redo: L
 
-#: 14
+#: 12
 contenedor: reg_sin_pdb
 tablespace: system, sysaux, undotbs1, temp
 grupo: — (tablespaces base)
@@ -519,7 +522,7 @@ compresión: N
 modo: RW
 redo: L
 
-#: 15
+#: 13
 contenedor: reg_sin_pdb
 tablespace: reg_sin_c1_data_tbs
 grupo: gr-01
@@ -531,7 +534,7 @@ compresión: N
 modo: RW
 redo: L
 
-#: 16
+#: 14
 contenedor: reg_sin_pdb
 tablespace: reg_sin_c2_hist_<aaaa>_tbs
 grupo: gr-02
@@ -543,7 +546,7 @@ compresión: S
 modo: RO
 redo: L
 
-#: 17
+#: 15
 contenedor: telemtr_pdb
 tablespace: system, sysaux, undotbs1, temp
 grupo: — (tablespaces base)
@@ -555,7 +558,7 @@ compresión: N
 modo: RW
 redo: L
 
-#: 18
+#: 16
 contenedor: telemtr_pdb
 tablespace: telemtr_c1_data_tbs
 grupo: gp-01
@@ -567,7 +570,7 @@ compresión: N
 modo: RW
 redo: NL
 
-#: 19
+#: 17
 contenedor: telemtr_pdb
 tablespace: telemtr_c2_hist_tbs
 grupo: gp-02
@@ -763,16 +766,30 @@ NOTAS DEBAJO TABLA:
 - pago.poliza_id: ya la cubre el índice de la PK compuesta (poliza_id, num_pago).
 
 
+## Cálculo a escala de los tamaños de los archivos de la CDB
 
+- ONLINE REDO LOGS:
+Miembro de redo = 25 MB * 20 = 500 MB = 0.5 GB
 
+- UNDO:
+ven-pags
+Undo = 25 * 45 = 1125 MB
 
+reg-sin
+UNDO = menos de 1G
 
+telemtr
+UNDO = menos de 1G
 
+- Temporal
 
+ven-pags
+temp = 135,000,000 * 0.5 kB = 67,500,000 ≈ 64.37 kb
+reg-sin
+temp = 7,108,500 * 2 KB = 14,217,000 KB ≈ 13.56 GB
 
-
-
-
+telemtr
+temp = 622,040,000 * 60 bytes = 37,322,400,000 bytes ≈ 34.76 GB 
 
 
 
